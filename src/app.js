@@ -125,6 +125,23 @@
     if (isNtn() && set.has("UE") && (set.has("gNB") || set.has("gNBT"))) set.add("SAT");
     return ORDER.filter((n) => set.has(n));
   }
+  // Satellite glyph: bus with nadir dish and mast, two solar wings on yokes. Spans x -52..52, y -17..17.
+  function satIcon(active) {
+    const c = pcolor("NTN"), sw = active ? 2 : 1.2;
+    const g = sv("g", { "stroke-linejoin": "round" });
+    [-1, 1].forEach((d) => {
+      const x0 = d < 0 ? -52 : 19, w = 33;
+      g.append(sv("line", { x1: d * 10, y1: 0, x2: d * 19, y2: 0, stroke: c, "stroke-width": 1.2 }));
+      g.append(sv("rect", { x: x0, y: -8, width: w, height: 16, fill: c, "fill-opacity": 0.14, stroke: c, "stroke-width": 1.2 }));
+      for (let i = 1; i < 4; i++) g.append(sv("line", { x1: x0 + (w * i) / 4, y1: -8, x2: x0 + (w * i) / 4, y2: 8, stroke: c, "stroke-width": 0.6, "stroke-opacity": 0.7 }));
+      g.append(sv("line", { x1: x0, y1: 0, x2: x0 + w, y2: 0, stroke: c, "stroke-width": 0.6, "stroke-opacity": 0.7 }));
+    });
+    g.append(sv("line", { x1: 0, y1: -11, x2: 0, y2: -16, stroke: c, "stroke-width": 1.2 }), sv("circle", { cx: 0, cy: -16.5, r: 1.6, fill: c }));
+    g.append(sv("rect", { x: -10, y: -11, width: 20, height: 22, fill: "var(--panel)", stroke: c, "stroke-width": sw }));
+    g.append(sv("line", { x1: -10, y1: -4, x2: 10, y2: -4, stroke: c, "stroke-width": 0.6 }));
+    g.append(sv("path", { d: "M-8 17 Q0 9 8 17 Z", fill: "var(--panel)", stroke: c, "stroke-width": 1.2 }), sv("line", { x1: 0, y1: 11, x2: 0, y2: 13.5, stroke: c, "stroke-width": 1.2 }));
+    return g;
+  }
   // ----- geometry shared by the component diagram -----
   const isSat = (n) => n === "SAT" || n === "SAT2";
   function nodeRect(n, pad = 0) { const N = NODES[n]; if (isSat(n)) return { x0: N.x - 62 - pad, y0: N.y - 16 - pad, x1: N.x + 62 + pad, y1: N.y + 52 + pad }; return { x0: N.x - 56 - pad, y0: N.y - 23 - pad, x1: N.x + 56 + pad, y1: N.y + 23 + pad }; }
@@ -208,7 +225,7 @@
       const N = NODES[n]; const active = cur && (cur.f === n || cur.t === n);
       const g = sv("g", { transform: `translate(${N.x},${N.y})`, "data-node": n });
       if (isSat(n)) {
-        g.append(sv("rect", { x: -38, y: -8, width: 26, height: 16, fill: pcolor("NTN"), "fill-opacity": "0.25", stroke: pcolor("NTN"), rx: 2 }), sv("rect", { x: 12, y: -8, width: 26, height: 16, fill: pcolor("NTN"), "fill-opacity": "0.25", stroke: pcolor("NTN"), rx: 2 }), sv("rect", { x: -11, y: -13, width: 22, height: 26, rx: 4, fill: "var(--panel)", stroke: pcolor("NTN"), "stroke-width": active ? 2.5 : 1.5 }),
+        g.append(satIcon(active),
           sv("rect", { x: -60, y: 21, width: 120, height: 30, rx: 4, fill: "var(--panel)" }),
           sv("text", { x: 0, y: 34, "text-anchor": "middle", "font-size": "12.5", "font-weight": "600", class: "svg-txt" }, n === "SAT" ? ORBITS[S.orbit].name : "Next satellite"), sv("text", { x: 0, y: 48, "text-anchor": "middle", "font-size": "10.5", class: "svg-txt svg-muted" }, n === "SAT" ? "transparent payload" : "after switch"));
       } else {
@@ -521,7 +538,7 @@
       sv("line", { x1: sat.x, y1: sat.y, x2: gw.x, y2: gw.y, stroke: "var(--ngap)", "stroke-width": 2, "stroke-dasharray": "5 4" }),
       sv("circle", { cx: ue.x, cy: ue.y, r: 5, fill: "var(--accent)" }), sv("text", { x: ue.x - 8, y: ue.y + 18, "font-size": 11, class: "svg-txt" }, "UE"),
       sv("rect", { x: gw.x - 6, y: gw.y - 6, width: 12, height: 12, fill: "var(--ngap)" }), sv("text", { x: gw.x - 30, y: gw.y + 22, "font-size": 11, class: "svg-txt" }, "NTN GW + gNB"),
-      sv("rect", { x: sat.x - 8, y: sat.y - 6, width: 16, height: 12, rx: 2, fill: "var(--ntn)" }), sv("text", { x: sat.x + 14, y: sat.y + 4, "font-size": 11, class: "svg-txt" }, `${ORBITS[S.orbit].name} (not to scale)`),
+      sv("g", { transform: `translate(${sat.x},${sat.y}) scale(0.5)` }, satIcon(true)), sv("text", { x: sat.x + 30, y: sat.y + 4, "font-size": 11, class: "svg-txt" }, `${ORBITS[S.orbit].name} (not to scale)`),
       sv("text", { x: (ue.x + sat.x) / 2 - 70, y: (ue.y + sat.y) / 2, "font-size": 10.5, class: "svg-txt svg-muted" }, "service link"),
       sv("text", { x: (gw.x + sat.x) / 2 + 6, y: (gw.y + sat.y) / 2, "font-size": 10.5, class: "svg-txt svg-muted" }, "feeder link"));
   }
