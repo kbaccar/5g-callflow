@@ -125,21 +125,35 @@
     if (isNtn() && set.has("UE") && (set.has("gNB") || set.has("gNBT"))) set.add("SAT");
     return ORDER.filter((n) => set.has(n));
   }
-  // Satellite glyph: bus with nadir dish and mast, two solar wings on yokes. Spans x -52..52, y -17..17.
+  // Satellite illustration: cylindrical bus with a reflector at one end, two solar wings.
+  // Fits x -52..52, y -18..18 around the node centre.
+  let satN = 0;
   function satIcon(active) {
-    const c = pcolor("NTN"), sw = active ? 2 : 1.2;
-    const g = sv("g", { "stroke-linejoin": "round" });
+    const id = "sat" + (satN++);
+    const grad = (gid, a, b, x2 = 1, y2 = 1) => sv("linearGradient", { id: gid, x1: 0, y1: 0, x2, y2 }, sv("stop", { offset: 0, "stop-color": a }), sv("stop", { offset: 1, "stop-color": b }));
+    const g = sv("g", { "stroke-linejoin": "round" },
+      sv("defs", {}, grad(id + "p", "#62c8e8", "#0d5a94"), grad(id + "d", "#efd99a", "#c4922f", 1, 0), grad(id + "b", "#ffffff", "#c9cdd1", 0, 1)));
+    const wings = sv("g", { transform: "skewY(-10)" });
     [-1, 1].forEach((d) => {
-      const x0 = d < 0 ? -52 : 19, w = 33;
-      g.append(sv("line", { x1: d * 10, y1: 0, x2: d * 19, y2: 0, stroke: c, "stroke-width": 1.2 }));
-      g.append(sv("rect", { x: x0, y: -8, width: w, height: 16, fill: c, "fill-opacity": 0.14, stroke: c, "stroke-width": 1.2 }));
-      for (let i = 1; i < 4; i++) g.append(sv("line", { x1: x0 + (w * i) / 4, y1: -8, x2: x0 + (w * i) / 4, y2: 8, stroke: c, "stroke-width": 0.6, "stroke-opacity": 0.7 }));
-      g.append(sv("line", { x1: x0, y1: 0, x2: x0 + w, y2: 0, stroke: c, "stroke-width": 0.6, "stroke-opacity": 0.7 }));
+      const x0 = d < 0 ? -52 : 15, w = 37;
+      wings.append(sv("line", { x1: d * 8, y1: 0, x2: d * 15, y2: 0, stroke: "#8a96a2", "stroke-width": 1.6 }));
+      wings.append(sv("rect", { x: x0, y: -7.5, width: w, height: 15, fill: `url(#${id}p)`, stroke: "#0b4a7a", "stroke-width": 0.8 }));
+      for (let i = 1; i < 6; i++) wings.append(sv("line", { x1: x0 + (w * i) / 6, y1: -7.5, x2: x0 + (w * i) / 6, y2: 7.5, stroke: "#c4ecf8", "stroke-width": 0.5, "stroke-opacity": 0.75 }));
+      wings.append(sv("line", { x1: x0, y1: 0, x2: x0 + w, y2: 0, stroke: "#c4ecf8", "stroke-width": 0.5, "stroke-opacity": 0.75 }));
+      wings.append(sv("path", { d: `M${x0 + 2} -6 L${x0 + 10} -6 L${x0 + 4} 6 L${x0 + 2} 6 Z`, fill: "#fff", "fill-opacity": 0.22 }));
     });
-    g.append(sv("line", { x1: 0, y1: -11, x2: 0, y2: -16, stroke: c, "stroke-width": 1.2 }), sv("circle", { cx: 0, cy: -16.5, r: 1.6, fill: c }));
-    g.append(sv("rect", { x: -10, y: -11, width: 20, height: 22, fill: "var(--panel)", stroke: c, "stroke-width": sw }));
-    g.append(sv("line", { x1: -10, y1: -4, x2: 10, y2: -4, stroke: c, "stroke-width": 0.6 }));
-    g.append(sv("path", { d: "M-8 17 Q0 9 8 17 Z", fill: "var(--panel)", stroke: c, "stroke-width": 1.2 }), sv("line", { x1: 0, y1: 11, x2: 0, y2: 13.5, stroke: c, "stroke-width": 1.2 }));
+    const sw = active ? 1.6 : 0.8, edge = active ? pcolor("NTN") : "#6f7f8e";
+    const bus = sv("g", { transform: "rotate(35)" },
+      sv("path", { d: "M9 -6.5 L15.5 -4 L15.5 4 L9 6.5 Z", fill: "#6d86a0", stroke: edge, "stroke-width": sw }),
+      sv("rect", { x: -9, y: -7, width: 18, height: 14, rx: 1.5, fill: `url(#${id}b)`, stroke: edge, "stroke-width": sw }),
+      sv("line", { x1: -3, y1: -7, x2: -3, y2: 7, stroke: "#5f7d9c", "stroke-width": 1.4 }),
+      sv("line", { x1: 5, y1: -7, x2: 5, y2: 7, stroke: "#5f7d9c", "stroke-width": 1.4 }),
+      sv("rect", { x: 0, y: -3.5, width: 3, height: 2, fill: "#4e6a86" }),
+      sv("rect", { x: -12, y: -5.5, width: 3, height: 11, fill: "#8e979f", stroke: edge, "stroke-width": 0.6 }),
+      sv("ellipse", { cx: -15, cy: 0, rx: 4, ry: 10, fill: `url(#${id}d)`, stroke: "#a3761f", "stroke-width": sw }),
+      sv("path", { d: "M-15 -9.5 L-21.5 0 L-15 9.5 M-11.2 0 L-21.5 0", fill: "none", stroke: "#9b6f1c", "stroke-width": 0.8 }),
+      sv("circle", { cx: -21.5, cy: 0, r: 1.6, fill: "#9b6f1c" }));
+    g.append(wings, bus);
     return g;
   }
   // ----- geometry shared by the component diagram -----
@@ -538,7 +552,7 @@
       sv("line", { x1: sat.x, y1: sat.y, x2: gw.x, y2: gw.y, stroke: "var(--ngap)", "stroke-width": 2, "stroke-dasharray": "5 4" }),
       sv("circle", { cx: ue.x, cy: ue.y, r: 5, fill: "var(--accent)" }), sv("text", { x: ue.x - 8, y: ue.y + 18, "font-size": 11, class: "svg-txt" }, "UE"),
       sv("rect", { x: gw.x - 6, y: gw.y - 6, width: 12, height: 12, fill: "var(--ngap)" }), sv("text", { x: gw.x - 30, y: gw.y + 22, "font-size": 11, class: "svg-txt" }, "NTN GW + gNB"),
-      sv("g", { transform: `translate(${sat.x},${sat.y}) scale(0.5)` }, satIcon(true)), sv("text", { x: sat.x + 30, y: sat.y + 4, "font-size": 11, class: "svg-txt" }, `${ORBITS[S.orbit].name} (not to scale)`),
+      sv("g", { transform: `translate(${sat.x},${sat.y}) scale(0.8)` }, satIcon(false)), sv("text", { x: sat.x + 46, y: sat.y + 4, "font-size": 11, class: "svg-txt" }, `${ORBITS[S.orbit].name} (not to scale)`),
       sv("text", { x: (ue.x + sat.x) / 2 - 70, y: (ue.y + sat.y) / 2, "font-size": 10.5, class: "svg-txt svg-muted" }, "service link"),
       sv("text", { x: (gw.x + sat.x) / 2 + 6, y: (gw.y + sat.y) / 2, "font-size": 10.5, class: "svg-txt svg-muted" }, "feeder link"));
   }
