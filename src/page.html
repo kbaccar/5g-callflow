@@ -3,23 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>5G Call Flows · NR SA signalling reference</title>
+<title>FlowTrace · 5G call flows and NTN signalling reference</title>
 <meta name="description" content="Step-through 5G SA signalling procedures: component and sequence diagrams, decoded messages and Wireshark-readable captures, with an NTN (satellite) overlay.">
 <link rel="canonical" href="https://kbaccar.github.io/5g-callflow/">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="5G Call Flows">
-<meta property="og:title" content="5G Call Flows · NR SA signalling reference">
+<meta property="og:site_name" content="FlowTrace">
+<meta property="og:title" content="FlowTrace · 5G call flows and NTN signalling reference">
 <meta property="og:description" content="Step-through 5G procedures with sequence diagrams, decoded messages, Wireshark captures and an NTN (satellite) overlay. 3GPP Rel-17/18.">
 <meta property="og:url" content="https://kbaccar.github.io/5g-callflow/">
-<meta property="og:image" content="https://kbaccar.github.io/5g-callflow/og-image.png">
+<meta property="og:image" content="https://kbaccar.github.io/5g-callflow/og-image.png?v=2">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="627">
-<meta property="og:image:alt" content="5G Call Flows: component diagram of registration over a LEO satellite">
+<meta property="og:image:alt" content="FlowTrace: component diagram of registration over a LEO satellite">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="5G Call Flows · NR SA signalling reference">
+<meta name="twitter:title" content="FlowTrace · 5G call flows and NTN signalling reference">
 <meta name="twitter:description" content="Step-through 5G procedures with sequence diagrams, decoded messages, Wireshark captures and an NTN overlay.">
-<meta name="twitter:image" content="https://kbaccar.github.io/5g-callflow/og-image.png">
+<meta name="twitter:image" content="https://kbaccar.github.io/5g-callflow/og-image.png?v=2">
 <meta name="author" content="Karim Baccar">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%231b2a36'/%3E%3Cpath d='M4 3v10M12 3v10M4 6h8M12 10H4' stroke='%23fff' stroke-width='1.4' fill='none'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -29,7 +29,7 @@
 </head>
 <body>
 <header class="appbar">
-  <div class="brand"><h1>5G Call Flows</h1><span class="rel">NR SA signalling · 3GPP Rel-17/18</span></div>
+  <div class="brand"><h1>FlowTrace</h1><span class="rel">5G NR SA call flows · 3GPP Rel-17/18</span></div>
   <div class="legend" id="legend" aria-label="Protocol colours"></div>
   <div class="procpick"><label for="procsel" hidden>Procedure</label><select id="procsel" aria-label="Procedure"></select></div>
 </header>
@@ -75,7 +75,7 @@
 </div>
 <footer class="foot">
   <p>Procedures follow TS 23.501, TS 23.502, TS 24.501, TS 38.300, TS 38.331 and TS 38.413. Captures are synthetic: keys, MACs and identities are random, and some containers are placeholders. Always check against the specification.</p>
-  <p><a href="https://github.com/kbaccar/5g-callflow">Source on GitHub</a> · <a href="https://github.com/kbaccar/5g-callflow/issues">Report an error</a> · keys: ← → step, space play</p>
+  <p>FlowTrace · <a href="https://github.com/kbaccar/5g-callflow">Source on GitHub</a> · <a href="https://github.com/kbaccar/5g-callflow/issues">Report an error</a> · keys: ← → step, space play</p>
 </footer>
 <script>/*CORE*/</script>
 <script>/*FLOWS*/</script>

@@ -1,5 +1,5 @@
 {
-  "name": "5g-callflow",
+  "name": "flowtrace",
   "version": "1.0.0",
   "private": true,
   "description": "Interactive 5G SA signalling procedures: component and sequence diagrams, decoded messages and Wireshark-readable captures.",

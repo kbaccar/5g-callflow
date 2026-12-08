@@ -1,6 +1,6 @@
-# 5G Call Flows
+# FlowTrace
 
-Step-through reference for 5G standalone signalling procedures. Each procedure can be
+FlowTrace is a step-through reference for 5G standalone signalling procedures. Each procedure can be
 viewed three ways:
 
 - **Components**: the network functions involved, with each message animated over its interface (Uu, N1, N2, N4, Xn, SBI…).
