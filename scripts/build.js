@@ -26,4 +26,5 @@ fs.writeFileSync(path.join(out, ".nojekyll"), "");
 for (const f of fs.readdirSync(path.join(root, "captures"))) {
   fs.copyFileSync(path.join(root, "captures", f), path.join(out, "captures", f));
 }
+fs.copyFileSync(path.join(root, "assets", "og-image.png"), path.join(out, "og-image.png"));
 console.log(`dist/index.html  ${(html.length / 1024).toFixed(1)} KB`);
