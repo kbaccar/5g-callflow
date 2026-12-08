@@ -116,6 +116,7 @@
   // ---------- views ----------
   function renderAll() {
     document.querySelectorAll(".tabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.view === S.view));
+    $("#seqPng").hidden = S.view !== "seq";
     $("#topo").hidden = S.view !== "topo"; $("#seq").hidden = S.view !== "seq"; $("#packets").hidden = S.view !== "packets";
     if (S.view === "topo") renderTopo(); else if (S.view === "seq") renderSeq(); else renderPackets();
     renderCaption(); renderInspector(); updateCounter();
@@ -480,6 +481,46 @@
     try { download(name, z, "application/zip"); toast("Saved " + name); }
     catch (e) { toast("Could not save the file. Use “Copy text2pcap” instead."); }
   }
+  // Sequence diagram → PNG: inline computed colours and fonts so the SVG renders on its own, then rasterise at 2x.
+  function exportSeqPng() {
+    // Re-render without the current-step highlight for a clean export, then restore.
+    const keep = S.idx, box = $("#seq .scroll"), sx = box.scrollLeft, sy = box.scrollTop;
+    S.idx = -1; renderSeq();
+    const src = $("#seq svg"); if (!src) { S.idx = keep; renderSeq(); return; }
+    const clone = src.cloneNode(true);
+    const a = src.querySelectorAll("*"), b = clone.querySelectorAll("*");
+    a.forEach((o, i) => {
+      const c = b[i], cs = getComputedStyle(o);
+      for (const [attr, prop] of [["fill", "fill"], ["stroke", "stroke"], ["stop-color", "stopColor"]]) {
+        const v = c.getAttribute(attr); if (v && v.includes("var(")) c.setAttribute(attr, cs[prop]);
+      }
+      if (o.tagName === "text" || o.tagName === "tspan") c.setAttribute("style", `font-family:${cs.fontFamily};font-size:${cs.fontSize};font-weight:${cs.fontWeight};fill:${cs.fill}`);
+      c.removeAttribute("class");
+    });
+    const w = +src.getAttribute("width"), h = +src.getAttribute("height"), top = 44, pad = 16;
+    const bg = cssv("--panel") || "#ffffff", ink = cssv("--ink") || "#1b2a36", muted = cssv("--muted") || "#5d6a74";
+    const font = getComputedStyle(document.body).fontFamily;
+    const out = sv("svg", { width: w + pad * 2, height: h + top + pad, viewBox: `0 0 ${w + pad * 2} ${h + top + pad}` },
+      sv("rect", { x: 0, y: 0, width: w + pad * 2, height: h + top + pad, fill: bg }),
+      sv("text", { x: pad + 4, y: 26, style: `font-family:${font};font-size:16px;font-weight:600;fill:${ink}` }, (S.proc.no ? S.proc.no + "  " : "") + S.proc.title + (isNtn() && !S.proc.ntnFlow ? " (NTN)" : "")),
+      sv("text", { x: w + pad * 2 - pad - 4, y: 26, "text-anchor": "end", style: `font-family:${font};font-size:11px;fill:${muted}` }, (S.proc.ref || "") + "  ·  FlowTrace"),
+      sv("line", { x1: pad, y1: top - 6, x2: w + pad, y2: top - 6, stroke: ink, "stroke-width": 1 }));
+    S.idx = keep; renderSeq(); box.scrollLeft = sx; box.scrollTop = sy;
+    clone.setAttribute("x", pad); clone.setAttribute("y", top); clone.setAttribute("width", w); clone.setAttribute("height", h);
+    out.append(clone);
+    const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(out)], { type: "image/svg+xml;charset=utf-8" }));
+    const img = new Image();
+    img.onload = () => {
+      const k = 2, cv = document.createElement("canvas"); cv.width = (w + pad * 2) * k; cv.height = (h + top + pad) * k;
+      const ctx = cv.getContext("2d"); ctx.scale(k, k); ctx.drawImage(img, 0, 0); URL.revokeObjectURL(url);
+      cv.toBlob((blob) => {
+        if (!blob) { toast("Could not create the image"); return; }
+        blob.arrayBuffer().then((buf) => { const name = `${S.proc.id}${isNtn() && !S.proc.ntnFlow ? "-ntn" : ""}-sequence.png`; download(name, new Uint8Array(buf), "image/png"); toast("Saved " + name); });
+      }, "image/png");
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); toast("Could not create the image"); };
+    img.src = url;
+  }
   function copyText(text, msg) {
     const fallback = () => { const ta = el("textarea", { style: "position:fixed;left:-9999px" }); ta.value = text; document.body.append(ta); ta.select(); try { document.execCommand("copy"); toast(msg); } catch (e) { toast("Select and copy manually"); } ta.remove(); };
     try { navigator.clipboard.writeText(text).then(() => toast(msg), fallback); } catch (e) { fallback(); }
@@ -567,6 +608,7 @@
     $("#firstBtn").addEventListener("click", () => go(0, true));
     $("#speed").addEventListener("change", (e) => { S.speed = +e.target.value; });
     $("#ntnSwitch").addEventListener("change", (e) => { S.ntn = e.target.checked; e.target.closest(".switch").classList.toggle("on", S.ntn); rebuild(); });
+    $("#seqPng").addEventListener("click", exportSeqPng);
     $("#savePcap").addEventListener("click", () => saveZip([S.proc], `${S.proc.id}${isNtn() && !S.proc.ntnFlow ? "-ntn" : ""}.zip`));
     $("#saveAll").addEventListener("click", () => saveZip(PROCS, "5g-callflows-all.zip"));
     $("#copyT2p").addEventListener("click", () => copyText(CF.pcapToText(pcapFor(S.proc).bytes), "Copied. In Wireshark: File › Import from Hex Dump, encapsulation Ethernet"));

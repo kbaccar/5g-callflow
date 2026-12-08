@@ -4,7 +4,7 @@ FlowTrace is a step-through reference for 5G standalone signalling procedures. E
 viewed three ways:
 
 - **Components**: the network functions involved, with each message animated over its interface (Uu, N1, N2, N4, Xn, SBI…).
-- **Sequence**: a conventional ladder diagram.
+- **Sequence**: a conventional ladder diagram, exportable as a 2x PNG.
 - **Packets**: a Wireshark-style list with a decoded field tree and hex view, and a `.pcap` download.
 
 An **NTN overlay** shows what changes when the RAN is a satellite (Rel-17 NR-NTN and
