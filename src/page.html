@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>5G Call Flows · NR SA signalling reference</title>
+<meta name="description" content="Step-through 5G SA signalling procedures: component and sequence diagrams, decoded messages and Wireshark-readable captures, with an NTN (satellite) overlay.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%231b2a36'/%3E%3Cpath d='M4 3v10M12 3v10M4 6h8M12 10H4' stroke='%23fff' stroke-width='1.4' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&display=swap">
+<style>/*CSS*/</style>
+</head>
+<body>
+<header class="appbar">
+  <div class="brand"><h1>5G Call Flows</h1><span class="rel">NR SA signalling · 3GPP Rel-17/18</span></div>
+  <div class="legend" id="legend" aria-label="Protocol colours"></div>
+  <div class="procpick"><label for="procsel" hidden>Procedure</label><select id="procsel" aria-label="Procedure"></select></div>
+</header>
+<div class="shell">
+  <nav class="nav" id="nav" aria-label="Procedures"></nav>
+  <main class="main">
+    <section id="procview" class="main">
+      <div class="card prochead" id="prochead"></div>
+      <div class="card stage">
+        <div class="toolbar">
+          <div class="tabs" role="tablist">
+            <button type="button" role="tab" data-view="topo" aria-selected="true">Components</button>
+            <button type="button" role="tab" data-view="seq" aria-selected="false">Sequence</button>
+            <button type="button" role="tab" data-view="packets" aria-selected="false">Packets</button>
+          </div>
+          <label class="switch" for="ntnSwitch"><input type="checkbox" id="ntnSwitch"><span class="knob"></span>NTN overlay</label>
+          <div class="player">
+            <button class="btn" type="button" id="firstBtn" aria-label="First step"><svg viewBox="0 0 16 16"><path d="M3 2.5h2v11H3zM14 2.5v11L6 8z"/></svg></button>
+            <button class="btn" type="button" id="prevBtn" aria-label="Previous step"><svg viewBox="0 0 16 16"><path d="M12 2.5v11L4 8z"/></svg></button>
+            <button class="btn primary" type="button" id="playBtn">Play</button>
+            <button class="btn" type="button" id="nextBtn" aria-label="Next step"><svg viewBox="0 0 16 16"><path d="M4 2.5v11L12 8z"/></svg></button>
+            <span class="counter" id="counter" aria-live="polite">1 / 1</span>
+            <select id="speed" aria-label="Speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+          </div>
+        </div>
+        <div id="topo" class="topo"><div class="scroll"></div></div>
+        <div id="seq" class="seq" hidden><div class="scroll"></div></div>
+        <div id="packets" class="packets" hidden>
+          <div class="bar">
+            <button class="btn primary" type="button" id="savePcap">Download .pcap (zip)</button>
+            <button class="btn" type="button" id="saveAll">All procedures</button>
+            <button class="btn" type="button" id="copyT2p">Copy text2pcap hex</button>
+            <span class="note">Ethernet/IPv4 capture: NGAP on SCTP 38412, XnAP on SCTP 38422, PFCP on UDP 8805, SBI as HTTP/2 on TCP 80, SIP on UDP 5060. In Wireshark enable NAS-5GS “decode 5G-EA0 ciphered messages” to read protected NAS.</span>
+          </div>
+          <div class="scroll"></div>
+        </div>
+        <div class="caption" id="caption"></div>
+      </div>
+    </section>
+    <section id="ntnview" hidden></section>
+  </main>
+  <aside class="card inspector" id="inspector" aria-label="Message inspector"></aside>
+</div>
+<footer class="foot">
+  <p>Procedures follow TS 23.501, TS 23.502, TS 24.501, TS 38.300, TS 38.331 and TS 38.413. Captures are synthetic: keys, MACs and identities are random, and some containers are placeholders. Always check against the specification.</p>
+  <p><a href="https://github.com/kbaccar/5g-callflow">Source on GitHub</a> · <a href="https://github.com/kbaccar/5g-callflow/issues">Report an error</a> · keys: ← → step, space play</p>
+</footer>
+<script>/*CORE*/</script>
+<script>/*FLOWS*/</script>
+<script>/*EXT*/</script>
+<script>/*APP*/</script>
+</body>
+</html>
